@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pharmacy ERP - Employee Login</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="erp-header">
+    <h1>Pharmacy ERP</h1>
+  </header>
+  <section class="login-body">
+  <div class="login-container">
+    <h2>Employee Login</h2>
+    <div class="login-box">
+      <form action="/login" method="POST">
+        <input type="text" name="username" placeholder="Username" required>
+        <input type="password" name="password" placeholder="Password" required>
+        <button type="submit">Login</button>
+        <div class="error-message" id="errorMessage">Invalid credentials</div>
+      </form>
+    </div>
+  </div>
+  </section>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pharmacy ERP - Suppliers</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>Pharmacy ERP</h2>
+    <ul>
+      <li><a href="/dashboard">Dashboard</a></li>
+      <li><a href="/inventory">Inventory</a></li>
+      <li><a href="/sales">Sales</a></li>
+      <li><a href="/suppliers">Suppliers</a></li>
+      <li><a href="/customers">Customers</a></li>
+      <li><a href="/reports">Reports</a></li>
+      <li><a href="/logout">Logout</a></li>
+    </ul>
+  </div>
+
+  <!-- Main content -->
+  <div class="main">
+    <header>
+      <h1>Suppliers</h1>
+    </header>
+    <div class="content">
+      <!-- Supplier list -->
+      <div class="card">
+        <h2>Supplier List</h2>
+        <table id="supplierTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Contact Info</th>
+              <th>Address</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Rows will be loaded dynamically -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Add supplier form -->
+      <div class="card">
+        <h2>Add Supplier</h2>
+        <form id="addSupplierForm">
+          <input type="text" name="supplier_name" placeholder="Supplier Name" required>
+          <input type="text" name="contact_info" placeholder="Contact Info" required>
+          <input type="text" name="address" placeholder="Address" required>
+          <button type="submit">Add Supplier</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Load suppliers
+    function loadSuppliers() {
+      fetch('/suppliers-data')
+        .then(res => res.json())
+        .then(rows => {
+          const tbody = document.querySelector('#supplierTable tbody');
+          if (!rows.length) {
+            tbody.innerHTML = '<tr><td colspan="4">No suppliers found.</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = rows.map(s => `
+            <tr>
+              <td>${s.supplier_id}</td>
+              <td>${s.supplier_name}</td>
+              <td>${s.contact_info}</td>
+              <td>${s.address}</td>
+            </tr>
+          `).join("");
+        })
+        .catch(err => {
+          console.error(err);
+          document.querySelector('#supplierTable tbody').innerHTML =
+            '<tr><td colspan="4">Error loading suppliers.</td></tr>';
+        });
+    }
+
+    // Add supplier
+    document.getElementById('addSupplierForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData.entries());
+
+      fetch('/suppliers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(res => {
+        if (res.ok) {
+          alert('Supplier added successfully!');
+          e.target.reset();
+          loadSuppliers(); // reload table
+        } else {
+          alert('Error adding supplier.');
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        alert('Error adding supplier.');
+      });
+    });
+
+    // Initial load
+    loadSuppliers();
+  </script>
+</body>
+</html>

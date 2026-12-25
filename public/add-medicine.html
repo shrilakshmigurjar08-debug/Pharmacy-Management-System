@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add / Edit Medicine</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="main">
+    <header>
+      <h1 id="formTitle">Add New Medicine</h1>
+    </header>
+
+    <div class="content">
+      <div class="card">
+        <form id="medicineForm">
+          <input type="text" name="name" placeholder="Medicine Name" required>
+          <input type="text" name="generic_name" placeholder="Generic Name" required>
+          <input type="text" name="category" placeholder="Category" required>
+          <input type="text" name="dosage" placeholder="Dosage" required>
+          <input type="number" name="price" placeholder="Price" required>
+          <input type="number" name="stock_quantity" placeholder="Stock Quantity" required>
+          <input type="date" name="expiry_date" required>
+          <button type="submit">Save</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('medicineForm');
+    const formTitle = document.getElementById('formTitle');
+    const urlParams = new URLSearchParams(window.location.search);
+    const medicineId = urlParams.get('id');
+
+    // If editing, load existing medicine details
+    if (medicineId) {
+      formTitle.textContent = "Edit Medicine";
+      fetch('/medicines')
+        .then(res => res.json())
+        .then(rows => {
+          const medicine = rows.find(m => m.medicine_id == medicineId);
+          if (medicine) {
+            form.name.value = medicine.name;
+            form.generic_name.value = medicine.generic_name;
+            form.category.value = medicine.category;
+            form.dosage.value = medicine.dosage;
+            form.price.value = medicine.price;
+            form.stock_quantity.value = medicine.stock_quantity;
+            form.expiry_date.value = medicine.expiry_date.split('T')[0];
+          }
+        })
+        .catch(err => console.error(err));
+    }
+
+    // Handle form submit
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData.entries());
+
+      let url = '/medicines';
+      let method = 'POST';
+
+      if (medicineId) {
+        url = '/medicines/' + medicineId;
+        method = 'PUT';
+      }
+
+      fetch(url, {
+        method: method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(res => {
+        if (res.ok) {
+          alert(medicineId ? 'Medicine updated successfully!' : 'Medicine added successfully!');
+          window.location.href = '/inventory'; // go back to inventory
+        } else {
+          alert('Error saving medicine.');
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        alert('Error saving medicine.');
+      });
+    });
+  </script>
+</body>
+</html>

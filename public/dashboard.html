@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pharmacy ERP - Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>Pharmacy ERP</h2>
+    <ul>
+      <li><a href="/dashboard">Dashboard</a></li>
+      <li><a href="/inventory">Inventory</a></li>
+      <li><a href="/sales">Sales</a></li>
+      <li><a href="/suppliers">Suppliers</a></li>
+      <li><a href="/customers">Customers</a></li>
+      <li><a href="/reports">Reports</a></li>
+      <li><a href="/logout">Logout</a></li>
+    </ul>
+  </div>
+
+  <!-- Main content -->
+  <div class="main">
+    <header>
+      <h1>Dashboard</h1>
+    </header>
+
+    <div class="content">
+      <!-- Low Stock -->
+      <div class="card">
+        <h2>Low Stock Medicines</h2>
+        <div id="lowStockList">Loading...</div>
+      </div>
+
+      <!-- Expiring Soon -->
+      <div class="card">
+        <h2>Expiring Soon Medicines</h2>
+        <div id="expiringList">Loading...</div>
+      </div>
+
+      <!-- Sales -->
+      <div class="card">
+        <h2>Sales Today</h2>
+        <p id="totalSales">₹0</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    fetch('/dashboard-data')
+      .then(res => res.json())
+      .then(data => {
+        // Low stock medicines
+        if (data.lowStock.length) {
+          document.getElementById('lowStockList').innerHTML = `
+            <table>
+              <thead><tr><th>ID</th><th>Name</th><th>Stock</th></tr></thead>
+              <tbody>
+                ${data.lowStock.map(m =>
+                  `<tr><td>${m.medicine_id}</td><td>${m.name}</td><td>${m.stock_quantity}</td></tr>`
+                ).join("")}
+              </tbody>
+            </table>`;
+        } else {
+          document.getElementById('lowStockList').innerHTML = '<p>No low stock medicines.</p>';
+        }
+
+        // Expiring soon medicines
+        if (data.expiringSoon.length) {
+          document.getElementById('expiringList').innerHTML = `
+            <table>
+              <thead><tr><th>ID</th><th>Name</th><th>Expiry Date</th></tr></thead>
+              <tbody>
+                ${data.expiringSoon.map(m =>
+                  `<tr><td>${m.medicine_id}</td><td>${m.name}</td><td>${m.expiry_date.split('T')[0]}</td></tr>`
+                ).join("")}
+              </tbody>
+            </table>`;
+        } else {
+          document.getElementById('expiringList').innerHTML = '<p>No expiring medicines.</p>';
+        }
+
+        // Sales today
+        document.getElementById('totalSales').textContent = '₹' + data.totalSales;
+      })
+      .catch(err => {
+        console.error(err);
+        document.getElementById('lowStockList').innerHTML = '<p>Error loading data.</p>';
+        document.getElementById('expiringList').innerHTML = '<p>Error loading data.</p>';
+        document.getElementById('totalSales').textContent = 'Error';
+      });
+  </script>
+</body>
+</html>

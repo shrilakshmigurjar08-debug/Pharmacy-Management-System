@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pharmacy ERP - Reports</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>Pharmacy ERP</h2>
+    <ul>
+      <li><a href="/dashboard">Dashboard</a></li>
+      <li><a href="/inventory">Inventory</a></li>
+      <li><a href="/sales">Sales</a></li>
+      <li><a href="/suppliers">Suppliers</a></li>
+      <li><a href="/customers">Customers</a></li>
+      <li><a href="/reports">Reports</a></li>
+      <li><a href="/logout">Logout</a></li>
+    </ul>
+  </div>
+
+  <!-- Main content -->
+  <div class="main">
+    <header>
+      <h1>Reports</h1>
+    </header>
+    <div class="content">
+      <!-- Sales Report -->
+      <div class="card">
+        <h2>Sales Report</h2>
+        <table id="salesReportTable">
+          <thead>
+            <tr>
+              <th>Sale ID</th>
+              <th>Customer ID</th>
+              <th>Employee ID</th>
+              <th>Total Amount</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Sales rows will be loaded dynamically -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Expiry Report -->
+      <div class="card">
+        <h2>Expiry Report (Next 30 Days)</h2>
+        <table id="expiryReportTable">
+          <thead>
+            <tr>
+              <th>Medicine ID</th>
+              <th>Name</th>
+              <th>Stock</th>
+              <th>Expiry Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Expiry rows will be loaded dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Load sales report
+    fetch('/reports/sales')
+      .then(res => res.json())
+      .then(rows => {
+        const tbody = document.querySelector('#salesReportTable tbody');
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="5">No sales found.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(s => `
+          <tr>
+            <td>${s.sale_id}</td>
+            <td>${s.customer_id}</td>
+            <td>${s.employee_id}</td>
+            <td>₹${s.total_amount}</td>
+            <td>${new Date(s.sale_date).toLocaleDateString()}</td>
+          </tr>
+        `).join("");
+      })
+      .catch(err => {
+        console.error(err);
+        document.querySelector('#salesReportTable tbody').innerHTML =
+          '<tr><td colspan="5">Error loading sales report.</td></tr>';
+      });
+
+    // Load expiry report
+    fetch('/reports/expiry')
+      .then(res => res.json())
+      .then(rows => {
+        const tbody = document.querySelector('#expiryReportTable tbody');
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="4">No medicines expiring soon.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(m => `
+          <tr>
+            <td>${m.medicine_id}</td>
+            <td>${m.name}</td>
+            <td>${m.stock_quantity}</td>
+            <td>${m.expiry_date.split('T')[0]}</td>
+          </tr>
+        `).join("");
+      })
+      .catch(err => {
+        console.error(err);
+        document.querySelector('#expiryReportTable tbody').innerHTML =
+          '<tr><td colspan="4">Error loading expiry report.</td></tr>';
+      });
+  </script>
+</body>
+</html>

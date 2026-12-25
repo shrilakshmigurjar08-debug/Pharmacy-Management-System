@@ -1,0 +1,260 @@
+/* Global layout for dashboard pages */
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  margin: 0;
+  background: #f4f6f9;
+  color: #333;
+}
+
+/* Sidebar navigation */
+.sidebar {
+  width: 220px;
+  background: #1f2937;
+  color: #fff;
+  min-height: 100vh;
+  padding: 20px;
+  position: fixed;
+}
+
+.sidebar h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar ul li {
+  margin: 12px 0;
+}
+
+.sidebar ul li a {
+  color: #fff;
+  text-decoration: none;
+  display: block;
+  padding: 10px;
+  border-radius: 6px;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.sidebar ul li a:hover {
+  background: #374151;
+  transform: translateX(4px);
+}
+
+/* Main content area */
+.main {
+  margin-left: 240px; /* space for sidebar */
+  flex: 1;
+  padding: 20px;
+}
+
+header {
+  background: #2563eb;
+  color: #fff;
+  padding: 14px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+/* Cards */
+.card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+
+.card h2 {
+  margin-top: 0;
+  color: #2563eb;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* Buttons */
+button {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background 0.2s, transform 0.1s;
+}
+
+button:hover {
+  background: #1e40af;
+  transform: translateY(-1px);
+}
+
+/* Inputs */
+input, select {
+  padding: 10px;
+  margin: 8px 0;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  width: 100%;
+  font-size: 15px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus, select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 6px rgba(37,99,235,0.3);
+  outline: none;
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+}
+
+th, td {
+  padding: 10px;
+  border-bottom: 1px solid #eee;
+  text-align: left;
+}
+
+th {
+  background: #f9fafb;
+  color: #2563eb;
+  font-weight: 600;
+}
+
+/* Alerts styling */
+.low-stock td {
+  background: #fff7f7; 
+}
+.expiring td {
+  background: #fffbe7; 
+}
+
+/* Login page layout */
+.login-body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 88vh;
+  background: linear-gradient(to right, #e6f0ff, #f9f9f9);
+}
+
+.login-container {
+   max-width: 400px;
+  width: 100%;
+  padding: 30px;
+  text-align: center;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+
+.login-container h1 {
+  margin-bottom: 10px;
+  font-size: 28px;
+  color: #2563eb;
+  font-weight: 700;
+}
+
+.login-container h2 {
+  margin-bottom: 20px;
+  font-size: 20px;
+  color: #333;
+}
+
+
+/* Box only for inputs + button */
+.login-box {
+  background: #fff;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  max-width: 350px;
+  margin: 0 auto;
+}
+
+.login-box input {
+  width: 100%;
+  padding: 12px;
+  margin: 12px 0;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.login-box input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 8px rgba(37,99,235,0.3);
+  outline: none;
+}
+
+.login-box button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 15px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.login-box button:hover {
+  background: #1e40af;
+  transform: translateY(-2px);
+}
+
+/* Error message styling */
+.error-message {
+  margin-top: 15px;
+  color: #dc2626;
+  font-size: 14px;
+  background: #fee2e2;
+  padding: 10px;
+  border-radius: 6px;
+  display: none;
+}
+
+/* SALES PAGE */
+#searchResults p {
+  margin: 6px 0;
+  padding: 8px;
+  background: #f9fafb;
+  border-radius: 4px;
+}
+
+#searchResults button {
+  margin-left: 10px;
+  background: #10b981;
+}
+
+#searchResults button:hover {
+  background: #059669;
+}
+
+/* Bill preview */
+#billPreview {
+  font-size: 15px;
+  line-height: 1.6;
+}
+#billPreview h3 {
+  color: #2563eb;
+}

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pharmacy ERP - Sales</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>Pharmacy ERP</h2>
+    <ul>
+      <li><a href="/dashboard">Dashboard</a></li>
+      <li><a href="/inventory">Inventory</a></li>
+      <li><a href="/sales">Sales</a></li>
+      <li><a href="/suppliers">Suppliers</a></li>
+      <li><a href="/customers">Customers</a></li>
+      <li><a href="/reports">Reports</a></li>
+      <li><a href="/logout">Logout</a></li>
+    </ul>
+  </div>
+
+  <!-- Main content -->
+  <div class="main">
+    <header>
+      <h1>Sales</h1>
+    </header>
+    <div class="content">
+      <!-- Search Medicines -->
+      <div class="card">
+        <h2>Search Medicines</h2>
+        <input type="text" id="searchBox" placeholder="Search medicine by name..." />
+        <div id="searchResults"></div>
+      </div>
+
+      <!-- Sale Form -->
+      <div class="card">
+        <h2>Process Sale</h2>
+        <form id="saleForm">
+          <label for="customerSelect">Customer</label>
+          <select id="customerSelect" name="customer_id" required>
+            <option value="">Select Customer</option>
+          </select>
+
+          <input type="number" name="employee_id" placeholder="Employee ID" required>
+          <div id="items"></div>
+          <button type="submit">Generate Bill</button>
+        </form>
+      </div>
+
+      <!-- Bill Preview -->
+      <div class="card">
+        <h2>Bill Preview</h2>
+        <div id="billPreview"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Load customers into dropdown
+    function loadCustomers() {
+      fetch('/customers-list')
+        .then(res => res.json())
+        .then(rows => {
+          const select = document.getElementById('customerSelect');
+          rows.forEach(c => {
+            const option = document.createElement('option');
+            option.value = c.customer_id;
+            option.textContent = c.name;
+            select.appendChild(option);
+          });
+        })
+        .catch(err => console.error('Error loading customers:', err));
+    }
+
+    // Search medicines
+    document.getElementById('searchBox').addEventListener('input', e => {
+      const q = e.target.value;
+      if (q.length < 2) {
+        document.getElementById('searchResults').innerHTML = "";
+        return;
+      }
+      fetch('/search-medicines?q=' + encodeURIComponent(q))
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById('searchResults').innerHTML =
+            data.map(m => `
+              <p>${m.name} (${m.dosage}) - ₹${m.price}
+              <button type="button" onclick="addItem(${m.medicine_id}, '${m.name}', ${m.price})">Add</button></p>
+            `).join("");
+        })
+        .catch(err => console.error(err));
+    });
+
+    // Add item to bill
+    function addItem(id, name, price) {
+      const itemsDiv = document.getElementById('items');
+      const itemRow = document.createElement('div');
+      itemRow.innerHTML = `
+        <p>${name} - ₹${price}
+          <input type="number" name="quantity_${id}" placeholder="Qty" min="1" required>
+          <input type="hidden" name="medicine_id_${id}" value="${id}">
+          <input type="hidden" name="price_${id}" value="${price}">
+          <input type="hidden" name="name_${id}" value="${name}">
+        </p>
+      `;
+      itemsDiv.appendChild(itemRow);
+    }
+
+    // Generate bill
+    document.getElementById('saleForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+
+      // Convert formData to items array
+      const items = [];
+      for (let [key, value] of formData.entries()) {
+        if (key.startsWith('quantity_')) {
+          const id = key.split('_')[1];
+          items.push({
+            medicine_id: id,
+            name: formData.get('name_' + id),
+            quantity: parseInt(value),
+            price: parseFloat(formData.get('price_' + id))
+          });
+        }
+      }
+
+      const payload = {
+        customer_id: formData.get('customer_id'),
+        employee_id: formData.get('employee_id'),
+        items: items
+      };
+
+      fetch('/sales', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.json())
+      .then(bill => {
+        let html = `<h3>Invoice</h3>
+          <p>Sale ID: ${bill.sale_id}</p>
+          <p>Date: ${new Date(bill.sale_date).toLocaleString()}</p>`;
+        html += `<table>
+          <thead><tr><th>Medicine</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+          <tbody>`;
+        bill.items.forEach(item => {
+          html += `<tr>
+            <td>${item.name}</td>
+            <td>${item.quantity}</td>
+            <td>₹${item.price}</td>
+            <td>₹${item.total}</td>
+          </tr>`;
+        });
+        html += `</tbody></table>
+          <p><strong>Grand Total: ₹${bill.grand_total}</strong></p>`;
+        document.getElementById('billPreview').innerHTML = html;
+      })
+      .catch(err => {
+        console.error(err);
+        document.getElementById('billPreview').innerHTML = '<p>Error generating bill.</p>';
+      });
+    });
+
+    // Initial load
+    loadCustomers();
+  </script>
+</body>
+</html>
